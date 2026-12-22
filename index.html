@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Clinic Operations Copilot - Less Admin. More Care.</title>
+<meta name="description" content="An AI co-pilot concept for clinic administration: patient intake, scheduling and reminders, insurance paperwork and admin follow-ups, with human approval before anything reaches a patient.">
+<style>
+:root{
+  --navy:#101536;
+  --navy-2:#1a2150;
+  --purple:#623BFF;
+  --purple-soft:#8f74ff;
+  --lav:#f4f2ff;
+  --lav-2:#ece8ff;
+  --ink:#101536;
+  --body:#4b5070;
+  --line:#e2ddf7;
+  --white:#ffffff;
+  --radius:20px;
+  --radius-sm:14px;
+  --shadow:0 10px 30px rgba(16,21,54,.08);
+  --shadow-lg:0 24px 60px rgba(16,21,54,.14);
+  --max:1180px;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;font-family:var(--sans);color:var(--body);background:var(--white);
+  font-size:16px;line-height:1.65;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+img,svg{max-width:100%;display:block}
+h1,h2,h3,h4{color:var(--ink);margin:0;line-height:1.18;letter-spacing:-.02em}
+h1{font-size:clamp(2rem,5.4vw,3.5rem);font-weight:800}
+h2{font-size:clamp(1.6rem,3.6vw,2.4rem);font-weight:800}
+h3{font-size:clamp(1.05rem,2vw,1.2rem);font-weight:700}
+p{margin:0}
+a{color:var(--purple);text-decoration:none}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 20px}
+section{padding:clamp(52px,7vw,96px) 0}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--purple);background:var(--lav);border:1px solid var(--line);
+  padding:7px 14px;border-radius:999px;margin-bottom:18px;
+}
+.lead{font-size:clamp(1rem,1.6vw,1.12rem);color:var(--body);max-width:62ch}
+.center{text-align:center}
+.center .lead{margin-left:auto;margin-right:auto}
+.section-head{max-width:760px;margin:0 auto clamp(32px,4vw,48px)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  font-family:inherit;font-size:.95rem;font-weight:700;line-height:1;
+  padding:15px 24px;border-radius:12px;border:1.5px solid transparent;
+  cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,background .15s ease;
+  text-align:center;
+}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--purple);color:#fff;box-shadow:0 10px 24px rgba(98,59,255,.28)}
+.btn-primary:hover{background:#5330e6}
+.btn-ghost{background:#fff;color:var(--navy);border-color:var(--line);box-shadow:var(--shadow)}
+.btn-ghost:hover{border-color:var(--purple-soft);color:var(--purple)}
+.btn-light{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)}
+.btn-light:hover{background:rgba(255,255,255,.2)}
+.btn-solid-light{background:#fff;color:var(--navy)}
+.btn-solid-light:hover{background:var(--lav)}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:20px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.g5{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+
+/* NAV */
+header.site{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--ink);font-size:.98rem;letter-spacing:-.01em;min-width:0}
+.mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--purple),#a08cff);display:grid;place-items:center;flex:0 0 auto;box-shadow:0 6px 14px rgba(98,59,255,.3)}
+.mark svg{width:18px;height:18px}
+.brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-links{display:none;align-items:center;gap:26px}
+.nav-links a{color:var(--body);font-size:.9rem;font-weight:600}
+.nav-links a:hover{color:var(--purple)}
+.nav-cta{display:none}
+.burger{
+  display:inline-flex;flex-direction:column;justify-content:center;gap:5px;
+  width:44px;height:44px;padding:0 10px;border-radius:10px;
+  background:#fff;border:1px solid var(--line);cursor:pointer;flex:0 0 auto;
+}
+.burger i{display:block;height:2px;background:var(--navy);border-radius:2px;transition:transform .2s ease,opacity .2s ease}
+.burger[aria-expanded="true"] i:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.burger[aria-expanded="true"] i:nth-child(2){opacity:0}
+.burger[aria-expanded="true"] i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.mobile-menu{display:none;border-top:1px solid var(--line);background:#fff;padding:10px 20px 20px}
+.mobile-menu.open{display:block}
+.mobile-menu a{display:block;padding:13px 4px;color:var(--ink);font-weight:600;border-bottom:1px solid var(--lav-2)}
+.mobile-menu a:last-of-type{border-bottom:none}
+.mobile-menu .btn{width:100%;margin-top:14px}
+@media(min-width:900px){
+  .nav-links,.nav-cta{display:flex}
+  .burger{display:none}
+  .mobile-menu{display:none !important}
+}
+
+/* HERO */
+.hero{position:relative;overflow:hidden;background:
+  radial-gradient(900px 480px at 88% -10%,rgba(98,59,255,.16),transparent 60%),
+  radial-gradient(700px 420px at 0% 10%,rgba(98,59,255,.08),transparent 65%),
+  var(--white);
+  padding:clamp(44px,6vw,84px) 0 clamp(48px,7vw,96px);
+}
+.hero-grid{display:grid;gap:clamp(32px,5vw,56px);align-items:center}
+@media(min-width:980px){.hero-grid{grid-template-columns:1.02fr 1fr}}
+.hero h1{margin-bottom:18px}
+.hero .lead{margin-bottom:26px;font-size:clamp(1rem,1.9vw,1.16rem)}
+.hero-note{display:flex;align-items:center;gap:9px;margin-top:22px;font-size:.82rem;color:#6b7093}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--purple);flex:0 0 auto}
+
+/* DASHBOARD ILLUSTRATION */
+.dash{
+  background:#fff;border:1px solid var(--line);border-radius:22px;
+  box-shadow:var(--shadow-lg);padding:16px;position:relative;
+}
+.dash-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--lav-2);margin-bottom:14px}
+.dash-title{font-size:.78rem;font-weight:800;color:var(--ink);letter-spacing:.02em}
+.demo-tag{font-size:.62rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#7a4dff;background:var(--lav);border:1px solid var(--line);padding:4px 8px;border-radius:999px;white-space:nowrap}
+.dash-grid{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.tile{background:var(--lav);border:1px solid #e7e1ff;border-radius:14px;padding:12px}
+.tile.wide{grid-column:1 / -1}
+.tile-label{font-size:.63rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#6b7093;margin-bottom:6px}
+.tile-value{font-size:1.05rem;font-weight:800;color:var(--ink);line-height:1.2}
+.tile-sub{font-size:.68rem;color:#7b80a0;margin-top:2px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:56px;margin-top:10px}
+.bars i{flex:1;background:linear-gradient(180deg,#9d86ff,#623BFF);border-radius:5px 5px 3px 3px;opacity:.85}
+.spark{margin-top:10px}
+.spark svg{width:100%;height:46px}
+.ai-tile{background:linear-gradient(135deg,var(--navy),#232a63);border-color:#2c3570}
+.ai-tile .tile-label{color:#a9b0dd}
+.ai-tile .tile-value,.ai-tile .tile-sub{color:#fff}
+.ai-bubble{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:8px 10px;font-size:.72rem;color:#e9e7ff;margin-top:8px}
+.ai-bubble b{color:#fff}
+.pill-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.pill{font-size:.62rem;font-weight:700;color:#5a3fd6;background:#fff;border:1px solid var(--line);padding:4px 8px;border-radius:999px}
+
+/* ICON CARDS */
+.ico{width:44px;height:44px;border-radius:12px;background:var(--lav);display:grid;place-items:center;margin-bottom:16px;border:1px solid var(--line)}
+.ico svg{width:22px;height:22px;stroke:var(--purple);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.problem-card h3{margin-bottom:8px;font-size:1.02rem}
+.problem-card p{font-size:.92rem}
+
+/* SOLUTION FLOW */
+.flow{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:700px){.flow{grid-template-columns:repeat(6,1fr);gap:10px}}
+.flow-step{
+  background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 14px;
+  position:relative;box-shadow:var(--shadow);
+}
+.flow-step .n{font-size:.66rem;font-weight:800;letter-spacing:.1em;color:var(--purple);text-transform:uppercase}
+.flow-step strong{display:block;color:var(--ink);font-size:.9rem;margin-top:6px;line-height:1.3}
+.flow-step small{display:block;color:#7b80a0;font-size:.75rem;margin-top:5px;line-height:1.4}
+.flow-step.approve{border-color:var(--purple);background:var(--lav)}
+.flow-step.approve .n{color:#4a2fd0}
+@media(min-width:700px){
+  .flow-step::after{content:"";position:absolute;right:-8px;top:50%;width:8px;height:2px;background:var(--line)}
+  .flow-step:last-child::after{display:none}
+}
+.flow-note{margin-top:18px;font-size:.86rem;color:#6b7093;display:flex;gap:10px;align-items:flex-start}
+.flow-note svg{width:18px;height:18px;flex:0 0 auto;stroke:var(--purple);fill:none;stroke-width:1.8;margin-top:2px}
+
+/* FEATURES */
+.feature{display:flex;flex-direction:column;height:100%}
+.feature .badge{font-size:.62rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6b7093;background:var(--lav);border:1px solid var(--line);border-radius:999px;padding:4px 9px;align-self:flex-start;margin-bottom:14px}
+.feature h3{margin-bottom:8px;font-size:1.02rem}
+.feature p{font-size:.9rem}
+
+/* USE CASES */
+.usecase{background:var(--lav);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.usecase h3{font-size:1rem;margin-bottom:6px}
+.usecase p{font-size:.88rem}
+.usecase .tag{display:inline-block;font-size:.62rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#5a3fd6;margin-bottom:10px}
+
+/* TECH */
+.tech{background:var(--navy);color:#c9cdf0}
+.tech h2,.tech h3{color:#fff}
+.tech .lead{color:#b7bce4}
+.tech .eyebrow{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#c9bfff}
+.tech-list{display:grid;gap:10px}
+@media(min-width:640px){.tech-list{grid-template-columns:1fr 1fr}}
+.tech-item{display:flex;gap:11px;align-items:flex-start;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:13px 14px}
+.tech-item svg{width:18px;height:18px;flex:0 0 auto;stroke:#a99bff;fill:none;stroke-width:1.9;margin-top:3px}
+.tech-item b{display:block;color:#fff;font-size:.9rem;font-weight:700}
+.tech-item span{font-size:.78rem;color:#a9aede;line-height:1.5}
+.diagram{margin-top:26px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px}
+.diagram-label{font-size:.66rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#a9aede;margin-bottom:14px}
+.dlayer{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px 14px;text-align:center;font-size:.85rem;font-weight:700;color:#fff}
+.dlayer small{display:block;font-weight:500;font-size:.72rem;color:#a9aede;margin-top:2px}
+.darrow{text-align:center;color:#8f74ff;font-size:.9rem;line-height:1;padding:7px 0}
+
+/* VALUE */
+.value-item{display:flex;gap:14px;align-items:flex-start}
+.value-item .ico{margin-bottom:0;width:38px;height:38px;border-radius:10px}
+.value-item .ico svg{width:19px;height:19px}
+.value-item h3{font-size:.98rem;margin-bottom:4px}
+.value-item p{font-size:.88rem}
+
+/* STATUS / HONESTY */
+.status{background:var(--lav)}
+.status-grid{display:grid;gap:18px}
+@media(min-width:820px){.status-grid{grid-template-columns:repeat(3,1fr)}}
+.status-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.status-card h3{font-size:1rem;margin-bottom:6px}
+.status-card .k{font-size:.64rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#6b7093;margin-bottom:12px;display:block}
+.status-card ul{margin:0;padding-left:18px;font-size:.88rem}
+.status-card li{margin-bottom:7px}
+.status-card li:last-child{margin-bottom:0}
+.note{font-size:.8rem;color:#6b7093;margin-top:18px}
+
+/* PRICING */
+.price-card{display:flex;flex-direction:column;height:100%}
+.price-card h3{margin-bottom:6px}
+.price-card .sub{font-size:.85rem;color:#6b7093;margin-bottom:14px}
+.price-card ul{margin:0 0 4px;padding-left:18px;font-size:.88rem}
+.price-card li{margin-bottom:6px}
+
+/* FINAL CTA */
+.final{background:linear-gradient(135deg,var(--navy) 0%,#1c2358 55%,#2a1f66 100%);color:#c9cdf0;text-align:center}
+.final h2{color:#fff;margin-bottom:14px}
+.final p{color:#b7bce4;max-width:60ch;margin:0 auto 26px}
+.final .btns{justify-content:center}
+
+/* FOOTER */
+footer.site{background:#0b0f2a;color:#9aa0c9;padding:44px 0 30px;font-size:.86rem}
+.foot-top{display:flex;flex-wrap:wrap;gap:26px;justify-content:space-between;padding-bottom:26px;border-bottom:1px solid rgba(255,255,255,.1)}
+.foot-brand{max-width:320px}
+.foot-brand .brand{color:#fff;margin-bottom:8px}
+.foot-brand p{color:#8b91bd;font-size:.84rem}
+.foot-links{display:flex;flex-wrap:wrap;gap:14px 26px}
+.foot-links a{color:#c1c6e8;font-weight:600;font-size:.86rem}
+.foot-links a:hover{color:#fff}
+.foot-bottom{padding-top:20px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;font-size:.78rem;color:#7d83ad}
+</style>
+<style>
+.eyebrow.teal{color:#0c8a79;background:#e6f7f4;border-color:#c9ece6}
+.demo-tag.teal{color:#0c8a79;background:#e6f7f4;border-color:#c9ece6}
+.flow-step.approve.teal{border-color:#0FA08C;background:#e6f7f4}
+.flow-step.approve.teal .n{color:#0a7a6b}
+.mark.teal{background:linear-gradient(135deg,#0FA08C,#623BFF)}
+.pill.teal{color:#0a7a6b;background:#e6f7f4;border-color:#c9ece6}
+.tile.teal{background:#e6f7f4;border-color:#c9ece6}
+.tech-item.teal svg{stroke:#5fe0c9}
+.usecase.teal{background:#e6f7f4;border-color:#c9ece6}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="AI Clinic Operations Copilot home">
+      <span class="mark teal" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      </span>
+      <span>AI Clinic Operations Copilot</span>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#top">Home</a>
+      <a href="#features">Features</a>
+      <a href="#how">How It Works</a>
+      <a href="#use-cases">Use Cases</a>
+      <a href="#about">About</a>
+    </nav>
+    <a class="btn btn-primary nav-cta" href="#get-started">Get Started</a>
+    <button class="burger" id="burger" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu">
+      <i></i><i></i><i></i>
+    </button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#top">Home</a>
+    <a href="#features">Features</a>
+    <a href="#how">How It Works</a>
+    <a href="#use-cases">Use Cases</a>
+    <a href="#about">About</a>
+    <a class="btn btn-primary" href="#get-started">Get Started</a>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow teal">Product concept &middot; Clinic admin</span>
+      <h1>Your AI Co-Pilot for Clinic Administration</h1>
+      <p class="lead">Handle patient intake, appointment scheduling and reminders, insurance paperwork and admin follow-ups from one place - with a person approving every message before it reaches a patient.</p>
+      <div class="btns">
+        <a class="btn btn-primary" href="#how">Explore the Platform</a>
+        <a class="btn btn-ghost" href="#status">See What Is Built</a>
+      </div>
+      <p class="hero-note"><span class="dot" aria-hidden="true"></span> Concept stage: the panel below is an illustration built from demo data, not a live product.</p>
+    </div>
+
+    <div class="dash" role="img" aria-label="Illustrative clinic admin panel using demo data">
+      <div class="dash-top">
+        <span class="dash-title">Front Desk Overview</span>
+        <span class="demo-tag teal">Demo data</span>
+      </div>
+      <div class="dash-grid">
+        <div class="tile teal">
+          <div class="tile-label">Today's schedule</div>
+          <div class="tile-value">14 visits</div>
+          <div class="tile-sub">Demo figure, 3 slots still open</div>
+          <div class="bars" aria-hidden="true"><i style="height:52%"></i><i style="height:78%"></i><i style="height:40%"></i><i style="height:88%"></i><i style="height:66%"></i></div>
+        </div>
+        <div class="tile">
+          <div class="tile-label">Intake forms</div>
+          <div class="tile-value">6 pending</div>
+          <div class="tile-sub">Demo figure, 2 sent today</div>
+          <div class="pill-row"><span class="pill teal">Reminder drafted</span></div>
+        </div>
+        <div class="tile">
+          <div class="tile-label">Insurance paperwork</div>
+          <div class="tile-value">3 in review</div>
+          <div class="tile-sub">Demo figure, 1 needs a document</div>
+          <div class="pill-row"><span class="pill">Missing referral</span></div>
+        </div>
+        <div class="tile">
+          <div class="tile-label">Follow-ups due</div>
+          <div class="tile-value">5 tasks</div>
+          <div class="tile-sub">Demo figure, all drafted</div>
+          <div class="spark" aria-hidden="true"><svg viewBox="0 0 120 40" preserveAspectRatio="none"><polyline points="0,32 20,28 40,24 60,26 80,18 100,14 120,10" fill="none" stroke="#0FA08C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        </div>
+        <div class="tile wide ai-tile">
+          <div class="tile-label">AI assistant interaction</div>
+          <div class="tile-value">Ask: "Who has not confirmed tomorrow?"</div>
+          <div class="ai-bubble">Four patients have not confirmed. I drafted one reminder each, in their own language. Nothing has been sent - <b>waiting for your approval</b>.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="problem" style="background:var(--lav)">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="eyebrow teal">The problem</span>
+      <h2>Clinic Staff Shouldn't Spend the Day on Paperwork</h2>
+      <p class="lead">A clinic runs on coordination: forms, confirmations, insurance rules, referrals and callbacks. Most of it is still handled by hand, between patients.</p>
+    </div>
+    <div class="grid g4">
+      <div class="card problem-card">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></div>
+        <h3>Endless intake and paperwork</h3>
+        <p>Forms get re-typed from paper, phone calls and messages into the practice system.</p>
+      </div>
+      <div class="card problem-card">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg></div>
+        <h3>No-shows and phone tag</h3>
+        <p>Confirmations and reminders depend on someone having a free minute to call.</p>
+      </div>
+      <div class="card problem-card">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 12h6M9 16h4"/></svg></div>
+        <h3>Insurance chasing</h3>
+        <p>Claims and approvals stall because a document or a follow-up is missing.</p>
+      </div>
+      <div class="card problem-card">
+        <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div>
+        <h3>Admin backlog at day's end</h3>
+        <p>Callbacks and follow-ups pile up until after hours, when nobody can reach anyone.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="solution">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="eyebrow teal">The idea</span>
+      <h2>One Assistant. The Whole Admin Day.</h2>
+      <p class="lead">The copilot watches the admin queue, drafts the next step, and puts it in front of a staff member. Nothing goes to a patient without a person approving it.</p>
+    </div>
+    <div class="flow">
+      <div class="flow-step"><span class="n">Step 1</span><strong>Staff Request</strong><small>A task in plain language, or a queue item that needs action.</small></div>
+      <div class="flow-step"><span class="n">Step 2</span><strong>AI Agent</strong><small>Works out what the clinic's process requires.</small></div>
+      <div class="flow-step"><span class="n">Step 3</span><strong>Practice Data &amp; Tools</strong><small>Reads the schedule, intake forms, notes and insurance records.</small></div>
+      <div class="flow-step"><span class="n">Step 4</span><strong>Analysis</strong><small>Finds the gap: missing form, unconfirmed visit, missing document.</small></div>
+      <div class="flow-step"><span class="n">Step 5</span><strong>Drafted Action</strong><small>Shows the exact message or task it would send.</small></div>
+      <div class="flow-step approve teal"><span class="n">Step 6</span><strong>Human Approval</strong><small>A staff member reads it, then approves or edits.</small></div>
+    </div>
+    <p class="flow-note">
+      <svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 4.2-3.2 7.6-8 9-4.8-1.4-8-4.8-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>
+      <span>Patient-facing communication is always approved by clinic staff first. The copilot handles administration only - it does not give clinical advice, triage symptoms or make medical decisions.</span>
+    </p>
+  </div>
+</section>
+
+<section id="features" style="background:var(--lav)">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="eyebrow teal">Planned capabilities</span>
+      <h2>What the Copilot Is Designed to Handle</h2>
+      <p class="lead">The admin work the product is being designed around. All of it is planned, not shipped - see the status section below.</p>
+    </div>
+    <div class="grid g3">
+      <div class="card feature">
+        <span class="badge">Planned</span>
+        <h3>Patient Intake</h3>
+        <p>Send intake forms before the visit, read what comes back, and flag the fields that are missing or inconsistent.</p>
+      </div>
+      <div class="card feature">
+        <span class="badge">Planned</span>
+        <h3>Appointment Scheduling</h3>
+        <p>Find open slots, propose times, and keep the day's schedule filled without phone tag.</p>
+      </div>
+      <div class="card feature">
+        <span class="badge">Planned</span>
+        <h3>Reminders &amp; Confirmations</h3>
+        <p>Draft confirmations and reminders in the patient's own language, ready for staff to approve and send.</p>
+      </div>
+      <div class="card feature">
+        <span class="badge">Planned</span>
+        <h3>Insurance &amp; Paperwork Chase</h3>
+        <p>Track which claim or approval is waiting on which document, and draft the follow-up that moves it forward.</p>
+      </div>
+      <div class="card feature">
+        <span class="badge">Planned</span>
+        <h3>Admin Follow-Ups</h3>
+        <p>Turn callbacks, referrals and post-visit admin into a queue with a drafted next step for each.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="eyebrow teal">How it works</span>
+      <h2>From Queue Item to Approved Message</h2>
+      <p class="lead">Four steps, each one visible to the front desk.</p>
+    </div>
+    <div class="grid g4">
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div>
+        <h3>01 Connect Practice Systems</h3>
+        <p>Point the copilot at the systems it may read: schedule, patient records, forms, insurance notes.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12z"/></svg></div>
+        <h3>02 Ask, or Let It Watch</h3>
+        <p>Type a question, or let the copilot surface the admin items that need attention today.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></div>
+        <h3>03 Analyze and Draft</h3>
+        <p>It reads the record, works out the gap, and writes the message or task that closes it.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><rect x="3" y="4" width="18" height="16" rx="3"/></svg></div>
+        <h3>04 Review and Send</h3>
+        <p>Staff read the draft, edit if needed, approve it, and the copilot sends and logs it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="use-cases" style="background:var(--lav)">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="eyebrow teal">Use cases</span>
+      <h2>Where This Could Fit</h2>
+      <p class="lead">Potential applications for the concept, not validated deployments.</p>
+    </div>
+    <div class="grid g4">
+      <div class="usecase teal">
+        <span class="tag">Potential application</span>
+        <h3>Single-doctor clinics</h3>
+        <p>One person covers the desk, the phone and the paperwork. The copilot takes the drafting, not the decisions.</p>
+      </div>
+      <div class="usecase">
+        <span class="tag">Potential application</span>
+        <h3>Multi-specialty groups</h3>
+        <p>Several calendars and referral paths to keep straight, with a shared admin queue.</p>
+      </div>
+      <div class="usecase">
+        <span class="tag">Potential application</span>
+        <h3>Dental practices</h3>
+        <p>Recalls, confirmations and insurance paperwork on a repeating schedule.</p>
+      </div>
+      <div class="usecase">
+        <span class="tag">Potential application</span>
+        <h3>Physiotherapy &amp; rehab</h3>
+        <p>Course-based visits where missed sessions and rebooking matter to the plan.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="about" class="tech">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="eyebrow">Technical vision</span>
+      <h2>Built on an Intelligent AI Architecture</h2>
+      <p class="lead">How the pieces are intended to fit together. This is the architecture the concept aims at, not a running system.</p>
+    </div>
+    <div class="tech-list">
+      <div class="tech-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/></svg><div><b>LLM-powered reasoning</b><span>Reads the request and decides which admin step comes next.</span></div></div>
+      <div class="tech-item"><svg viewBox="0 0 24 24"><path d="M4 7h6v6H4zM14 11h6v6h-6z"/><path d="M10 10l4 4"/></svg><div><b>AI agents and tool calling</b><span>Intake, scheduling and paperwork agents call practice tools through defined interfaces.</span></div></div>
+      <div class="tech-item"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><div><b>Retrieval-augmented generation</b><span>Drafts grounded in the clinic's own records, forms and policies.</span></div></div>
+      <div class="tech-item"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg><div><b>Workflow orchestration</b><span>Reminder and paperwork routines run in order, with state kept between steps.</span></div></div>
+      <div class="tech-item"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 8v10h16V8"/><path d="M9 4v4M15 4v4"/></svg><div><b>Practice data integration</b><span>Connectors to scheduling, records and insurance systems.</span></div></div>
+      <div class="tech-item"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><path d="M3 20c0-3 2.7-5 6-5s6 2 6 5"/><path d="M17 8h4M17 12h4"/></svg><div><b>Role-based access control</b><span>Front desk, billing and clinicians see only what their role covers.</span></div></div>
+      <div class="tech-item"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 4.2-3.2 7.6-8 9-4.8-1.4-8-4.8-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg><div><b>Human-in-the-loop approval</b><span>Patient-facing messages wait for a staff member's approval, always.</span></div></div>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-label">Conceptual architecture</div>
+      <div class="dlayer">Clinic Interface<small>Queue, chat, approval screen</small></div>
+      <div class="darrow" aria-hidden="true">&#8595;</div>
+      <div class="dlayer">AI Orchestration Layer<small>Reasoning, planning, routing</small></div>
+      <div class="darrow" aria-hidden="true">&#8595;</div>
+      <div class="dlayer">Specialized AI Agents<small>Intake, scheduling, paperwork, follow-ups</small></div>
+      <div class="darrow" aria-hidden="true">&#8595;</div>
+      <div class="dlayer">Practice Tools &amp; Data Sources<small>Schedule, records, forms, insurance notes</small></div>
+      <div class="darrow" aria-hidden="true">&#8595;</div>
+      <div class="dlayer">Controlled Workflow Execution<small>Approved actions only, with an audit log</small></div>
+    </div>
+  </div>
+</section>
+
+<section id="value">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="eyebrow teal">Business value</span>
+      <h2>What It Is Meant to Change</h2>
+      <p class="lead">Outcomes the concept aims for, with no invented figures attached.</p>
+    </div>
+    <div class="grid g3">
+      <div class="card value-item"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 20V6"/><path d="M6 12l6-6 6 6"/></svg></div><div><h3>Less admin time per visit</h3><p>Intake, confirmations and follow-ups stop being hand-typed one by one.</p></div></div>
+      <div class="card value-item"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M9 15l2 2 4-4"/></svg></div><div><h3>Fewer missed visits</h3><p>Confirmations go out early and unconfirmed patients surface before the day starts.</p></div></div>
+      <div class="card value-item"><div class="ico"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 12h6M9 16h4"/></svg></div><div><h3>Faster paperwork</h3><p>Missing documents are chased the day they are missing, not at the end of the month.</p></div></div>
+      <div class="card value-item"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div><div><h3>A calmer front desk</h3><p>Drafts arrive ready to review instead of starting from a blank page.</p></div></div>
+      <div class="card value-item"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 18h6v-4H4zM14 18h6V8h-6zM10 16h4"/><path d="M7 14V9h7"/></svg></div><div><h3>An audit trail</h3><p>Every approved message and action is recorded, with who approved it.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="status" class="status">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="eyebrow teal">Status</span>
+      <h2>What Exists Today</h2>
+      <p class="lead">Kept separate on purpose, so nothing here reads as a shipped product when it is not.</p>
+    </div>
+    <div class="status-grid">
+      <div class="status-card">
+        <span class="k">Product vision</span>
+        <h3>What this page describes</h3>
+        <ul>
+          <li>An admin copilot for small and mid-sized clinics</li>
+          <li>Intake, scheduling, reminders, insurance paperwork and follow-ups</li>
+          <li>Every patient-facing message approved by clinic staff</li>
+          <li>Administration only, never clinical advice</li>
+        </ul>
+      </div>
+      <div class="status-card">
+        <span class="k">Implemented features</span>
+        <h3>What is actually built</h3>
+        <ul>
+          <li>This static landing page, and the public repository behind it</li>
+          <li>No application, backend, connectors or agent runtime yet</li>
+          <li>No clinic has used it, and no patient data has been processed</li>
+        </ul>
+      </div>
+      <div class="status-card">
+        <span class="k">Roadmap</span>
+        <h3>What comes next</h3>
+        <ul>
+          <li>Product shell with an admin queue and approval screen</li>
+          <li>First read-only connectors to a scheduling system</li>
+          <li>Intake and reminder drafting with an approval log</li>
+          <li>Insurance paperwork tracking, then follow-up automation</li>
+          <li>Security and privacy review before any real clinic data</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note center">No clinic logos, testimonials, ratings or performance percentages appear on this page because none exist yet. The panel at the top is an illustration built from demo figures, labelled as such. This is not a medical device, and it is not certified for handling real patient records yet.</p>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="eyebrow teal">Proposed business model</span>
+      <h2>How It Would Be Priced</h2>
+      <p class="lead">A proposed model only. No plans are on sale, and no prices have been set.</p>
+    </div>
+    <div class="grid g3">
+      <div class="card price-card">
+        <h3>Per-clinic subscription</h3>
+        <p class="sub">Monthly, tiered by clinic size</p>
+        <ul>
+          <li>Price scales with the number of staff users and locations</li>
+          <li>Usage limits on messages drafted and workflows run</li>
+          <li>Annual option for groups</li>
+        </ul>
+      </div>
+      <div class="card price-card">
+        <h3>Premium integrations</h3>
+        <p class="sub">For systems beyond the standard connectors</p>
+        <ul>
+          <li>Connector to an existing practice management system</li>
+          <li>Custom intake and insurance workflows</li>
+          <li>Priority support</li>
+        </ul>
+      </div>
+      <div class="card price-card">
+        <h3>Onboarding service</h3>
+        <p class="sub">Optional</p>
+        <ul>
+          <li>Process mapping with the clinic's own front desk</li>
+          <li>Role and approval policy setup</li>
+          <li>Staff training</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="get-started" class="final">
+  <div class="wrap">
+    <h2>Ready for a Calmer Front Desk?</h2>
+    <p>See how an admin copilot could take the drafting off your team's plate - without taking the decisions.</p>
+    <div class="btns">
+      <a class="btn btn-solid-light" href="#how">Explore the Project</a>
+      <a class="btn btn-light" href="#status">See What Is Built</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <div class="brand">
+          <span class="mark teal" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+          <span>AI Clinic Operations Copilot</span>
+        </div>
+        <p>Less Admin. More Care.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="#top">Home</a>
+        <a href="#features">Features</a>
+        <a href="#how">How It Works</a>
+        <a href="#use-cases">Use Cases</a>
+        <a href="#about">About</a>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>&copy; 2026 AI Clinic Operations Copilot</span>
+      <span>Concept landing page. Features described here are planned, not shipped. Administration only, not clinical advice.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var burger=document.getElementById('burger');
+  var menu=document.getElementById('mobileMenu');
+  if(!burger||!menu)return;
+  burger.addEventListener('click',function(){
+    var open=burger.getAttribute('aria-expanded')==='true';
+    burger.setAttribute('aria-expanded',open?'false':'true');
+    burger.setAttribute('aria-label',open?'Open menu':'Close menu');
+    menu.classList.toggle('open',!open);
+  });
+  menu.addEventListener('click',function(e){
+    if(e.target.tagName==='A'){
+      burger.setAttribute('aria-expanded','false');
+      burger.setAttribute('aria-label','Open menu');
+      menu.classList.remove('open');
+    }
+  });
+})();
+</script>
+</body>
+</html>
